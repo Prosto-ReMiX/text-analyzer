@@ -1,4 +1,6 @@
 import re
+from collections import Counter
+
 
 def run():
     print("Введите строку: ")
@@ -24,13 +26,12 @@ def run():
     is_exist(set_words, word)
 
 #получить список из слов
-def get_list_of_words(text):
-    return re.split(r"[ \n.,;:!–?\s]+", text)
+def get_list_of_words(text) -> list[str]:
+    return [word.lower() for word in re.findall(r"[А-Я\bа-яё]+", text)]
 
 #получить словарь из слов/кол-вом вхождений
-def get_dict_of_words(words):
-    words_list = [[word, words.count(word)] for word in words]
-    return dict(words_list)
+def get_dict_of_words(words: list[str]) -> Counter:
+    return Counter(words)
 
 #получить список из предложений
 def get_list_of_sentences(text):
