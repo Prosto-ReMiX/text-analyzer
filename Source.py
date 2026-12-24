@@ -1,4 +1,7 @@
+import collections
 import re
+from collections import Counter
+
 
 def run():
     print("Введите строку: ")
@@ -28,9 +31,8 @@ def get_list_of_words(text):
     return re.split(r"[ \n.,;:!–?\s]+", text)
 
 #получить словарь из слов/кол-вом вхождений
-def get_dict_of_words(words):
-    words_list = [[word, words.count(word)] for word in words]
-    return dict(words_list)
+def get_dict_of_words(words: list[str]):
+    return {word: Counter(words) for word in words}
 
 #получить список из предложений
 def get_list_of_sentences(text):
