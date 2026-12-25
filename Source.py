@@ -3,13 +3,14 @@ from collections import Counter
 
 
 def run():
-    print("Введите строку: ")
-    text = input()
+    while True:
+        print("Введите строку: ")
+        text = input()
+        if text != '': break
     words = get_list_of_words(text)
     dictionary = get_dict_of_words(words)
     set_words = set(words)
     sentences = get_list_of_sentences(text)
-
     print(f"Кол-во символов: {len(text)}")
     print(f"Кол-во слов: {len(words)}")
     print(f"Кол-во предложений: {len(sentences)}")
@@ -17,13 +18,27 @@ def run():
     print(f"Самое короткое слово: {get_shortest_word(words)}")
     print("Статистика встречаемости:")
     get_occurrence_of_words(dictionary)
-    print(f"Введите топ (число) часто используемых слов:")
-    top = int(input())
+    while True:
+        try:
+            print(f"Введите топ (число) часто используемых слов:")
+            number = input()
+            if number != '':
+                top = int(number)
+                break
+        except ValueError as e:
+            print(f"Сведения о ошибке: {e}")
     print(f"Часто используемые слова: {get_frequently_used_words(dictionary, top)}")
     print(f"Кол-во уникальных слов: {len(dictionary)}")
-    print("Введите искомое слово:")
-    word = input()
+    while True:
+        print("Введите искомое слово:")
+        word = input()
+        if word != '': break
     is_exist(set_words, word)
+    while True:
+        print("Введите искомое слово (поиск через рег. выражение):")
+        word = input()
+        if word != '': break
+    re_search(text, word)
 
 #получить список из слов
 def get_list_of_words(text) -> list[str]:
@@ -55,8 +70,19 @@ def get_occurrence_of_words(dictionary):
 def get_frequently_used_words(dictionary, top):
     return sorted(dictionary.items(), key=lambda word: word[1], reverse=True)[0:top]
 
+#проверить существует ли слово
 def is_exist(words, word):
     if word in words:
         print(f"Да, слово '{word}' присутствует")
+    else:
+        print(f"Нет, слово '{word}' отсутствует")
+
+#поиск слова в тексте через рег. выражение
+def re_search(text, word):
+    searched_word = re.search(f"{word}", text.lower())
+    if searched_word is not None and searched_word != '':
+        print(f"Да, слово '{word}' присутствует\n"
+              f"старт. индекс: {searched_word.start()}\n"
+              f"конеч. индекс: {searched_word.end()}")
     else:
         print(f"Нет, слово '{word}' отсутствует")
