@@ -4,9 +4,31 @@ from collections import Counter
 
 def run():
     while True:
-        print("Введите строку: ")
-        text = input()
-        if text != '': break
+        try:
+            print("Введите 1 чтобы ввести текст")
+            print("Введите 2 чтобы получить текст из файла")
+            number = input()
+            if number == '1' or number == '2':
+                command_number = int(number)
+                break
+        except ValueError as e:
+            print(f"Сведение о ошибке: {e}")
+    pass
+    if command_number == 1:
+        while True:
+            print("Введите строку: ")
+            text = input()
+            if text != '': break
+    else:
+        while True:
+            try:
+                print("Введите имя/путь к файлу: ")
+                path = input()
+                if path != '':
+                    text = get_text_from_file(path)
+                    break
+            except OSError as e:
+                print(f"Сведение о ошибке: {e.strerror}")
     words = get_list_of_words(text)
     dictionary = get_dict_of_words(words)
     set_words = set(words)
@@ -22,7 +44,7 @@ def run():
         try:
             print(f"Введите топ (число) часто используемых слов:")
             number = input()
-            if number != '':
+            if number != '' and int(number).is_integer():
                 top = int(number)
                 break
         except ValueError as e:
@@ -82,7 +104,11 @@ def re_search(text, word):
     searched_word = re.search(f"{word}", text.lower())
     if searched_word is not None and searched_word != '':
         print(f"Да, слово '{word}' присутствует\n"
-              f"старт. индекс: {searched_word.start()}\n"
-              f"конеч. индекс: {searched_word.end()}")
+              f"старт. индекс: {searched_word.start() + 1}\n"
+              f"конеч. индекс: {searched_word.end() + 1}")
     else:
         print(f"Нет, слово '{word}' отсутствует")
+
+def get_text_from_file(path):
+    with open(path, 'r', encoding="utf-8") as f:
+        return f.read()
