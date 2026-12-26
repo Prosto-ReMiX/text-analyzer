@@ -25,8 +25,11 @@ def run():
                 print("Введите имя/путь к файлу: ")
                 path = input()
                 if path != '':
-                    text = get_text_from_file(path)
-                    break
+                    if get_text_from_file(path) != '':
+                        text = get_text_from_file(path)
+                        break
+                    else:
+                        print("Файл пуст")
             except OSError as e:
                 print(f"Сведение о ошибке: {e.strerror}")
     words = get_list_of_words(text)
@@ -44,7 +47,7 @@ def run():
         try:
             print(f"Введите топ (число) часто используемых слов:")
             number = input()
-            if number != '' and int(number).is_integer():
+            if number != '' and number.isdigit():
                 top = int(number)
                 break
         except ValueError as e:
@@ -64,7 +67,7 @@ def run():
 
 #получить список из слов
 def get_list_of_words(text) -> list[str]:
-    return [word.lower() for word in re.findall(r"[А-Я\bа-яё]+", text)]
+    return [word.lower() for word in re.findall(r"[а-яёa-z]+", text, re.IGNORECASE)]
 
 #получить словарь из слов/кол-вом вхождений
 def get_dict_of_words(words: list[str]) -> Counter:
@@ -72,7 +75,7 @@ def get_dict_of_words(words: list[str]) -> Counter:
 
 #получить список из предложений
 def get_list_of_sentences(text):
-    return re.split(r"[.!?]+\s", text)
+    return re.split(r"[.!?]+\s|[.!?]+", text)
 
 #получить самое длинное слово
 def get_longest_word(words):
@@ -101,13 +104,16 @@ def is_exist(words, word):
 
 #поиск слова в тексте через рег. выражение
 def re_search(text, word):
-    searched_word = re.search(f"{word}", text.lower())
-    if searched_word is not None and searched_word != '':
-        print(f"Да, слово '{word}' присутствует\n"
-              f"старт. индекс: {searched_word.start() + 1}\n"
-              f"конеч. индекс: {searched_word.end() + 1}")
-    else:
-        print(f"Нет, слово '{word}' отсутствует")
+    try:
+        searched_word = re.search(word, text.lower())
+        if searched_word is not None:
+            print(f"Да, слово '{word}' присутствует\n"
+                  f"старт. позиция: {searched_word.start() + 1}\n"
+                  f"конеч. позиция: {searched_word.end() + 1}")
+        else:
+            print(f"Нет, слово '{word}' отсутствует")
+    except re.error as e:
+        print(f"Некорректное регулярное выражение: {e}")
 
 def get_text_from_file(path):
     with open(path, 'r', encoding="utf-8") as f:
