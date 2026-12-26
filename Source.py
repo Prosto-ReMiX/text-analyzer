@@ -42,7 +42,7 @@ def run():
     print(f"Самое длинное слово: {get_longest_word(words)}")
     print(f"Самое короткое слово: {get_shortest_word(words)}")
     print("Статистика встречаемости:")
-    get_occurrence_of_words(dictionary)
+    print_occurrence_of_words(dictionary)
     while True:
         try:
             print(f"Введите топ (число) часто используемых слов:")
@@ -89,7 +89,7 @@ def get_shortest_word(words):
     return min(words, key=len)
 
 #получить статистику встречаемости слов
-def get_occurrence_of_words(dictionary):
+def print_occurrence_of_words(dictionary):
     for word in dictionary:
         print(f"{word}: {dictionary[word]}")
     pass
@@ -109,11 +109,17 @@ def re_search(text, word):
         if searched_word is not None:
             print(f"Да, слово '{word}' присутствует\n"
                   f"старт. позиция: {searched_word.start() + 1}")
+            print(f"Кол-во вхождений в тексте: {get_occurrence_of_word(word, get_dict_of_words(get_list_of_words(text)))}")
         else:
             print(f"Нет, слово '{word}' отсутствует")
     except re.error as e:
         print(f"Некорректное регулярное выражение: {e}")
 
+#получить текст из файла
 def get_text_from_file(path):
     with open(path, 'r', encoding="utf-8") as f:
         return f.read()
+
+#получить кол-во вхождений конкретного слова
+def get_occurrence_of_word(word, d: dict) -> int:
+    return d[word]
