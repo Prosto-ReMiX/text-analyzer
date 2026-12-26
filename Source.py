@@ -108,8 +108,7 @@ def re_search(text, word):
         searched_word = re.search(word, text.lower())
         if searched_word is not None:
             print(f"Да, слово '{word}' присутствует\n"
-                  f"старт. позиция: {searched_word.start() + 1}\n"
-                  f"конеч. позиция: {searched_word.end() + 1}")
+                  f"старт. позиция: {searched_word.start() + 1}")
         else:
             print(f"Нет, слово '{word}' отсутствует")
     except re.error as e:
