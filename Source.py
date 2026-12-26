@@ -58,7 +58,10 @@ def run():
         print("Введите искомое слово:")
         word = input()
         if word != '': break
-    is_exist(set_words, word)
+    if is_exist(set_words, word):
+        print(f"Да, слово '{word}' присутствует")
+    else:
+        print(f"Нет, слово '{word}' отсутствует")
     while True:
         print("Введите искомое слово (поиск через рег. выражение):")
         word = input()
@@ -97,10 +100,7 @@ def get_frequently_used_words(dictionary, top):
 
 #проверить существует ли слово
 def is_exist(words, word):
-    if word in words:
-        print(f"Да, слово '{word}' присутствует")
-    else:
-        print(f"Нет, слово '{word}' отсутствует")
+    return word in words
 
 #поиск слова в тексте через рег. выражение
 def re_search(text, word):
