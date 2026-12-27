@@ -158,10 +158,6 @@ def get_text_from_file(path):
     with open(path, 'r', encoding="utf-8") as f:
         return f.read()
 
-#получить кол-во вхождений конкретного слова
-def get_occurrence_of_word(word, d: dict) -> int:
-    return d[word]
-
 def write_to_json(path, data):
     with open(path, 'w', encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=10)
