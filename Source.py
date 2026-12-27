@@ -1,8 +1,11 @@
+import json
 import re
+from builtins import len
 from collections import Counter
 
 
 def run():
+    #ввод номера команды
     while True:
         try:
             print("Введите 1 чтобы ввести текст")
@@ -19,14 +22,15 @@ def run():
             print("Введите строку: ")
             text = input()
             if text != '': break
+    #выполнение команды 2
     else:
         while True:
             try:
                 print("Введите имя/путь к файлу: ")
                 path = input()
                 if path != '':
-                    if get_text_from_file(path) != '':
-                        text = get_text_from_file(path)
+                    text = get_text_from_file(path)
+                    if text.strip() != '':
                         break
                     else:
                         print("Файл пуст")
@@ -36,11 +40,16 @@ def run():
     dictionary = get_dict_of_words(words)
     set_words = set(words)
     sentences = get_list_of_sentences(text)
-    print(f"Кол-во символов: {len(text)}")
-    print(f"Кол-во слов: {len(words)}")
-    print(f"Кол-во предложений: {len(sentences)}")
-    print(f"Самое длинное слово: {get_longest_word(words)}")
-    print(f"Самое короткое слово: {get_shortest_word(words)}")
+    count_of_symb = len(text)
+    count_of_words = len(words)
+    count_of_sentences = len(sentences)
+    print(f"Кол-во символов: {count_of_symb}")
+    print(f"Кол-во слов: {count_of_words}")
+    print(f"Кол-во предложений: {count_of_sentences}")
+    longest_word = get_longest_word(words)
+    print(f"Самое длинное слово: {longest_word}")
+    shortest_word = get_shortest_word(words)
+    print(f"Самое короткое слово: {shortest_word}")
     print("Статистика встречаемости:")
     print_occurrence_of_words(dictionary)
     while True:
@@ -52,13 +61,16 @@ def run():
                 break
         except ValueError as e:
             print(f"Сведения о ошибке: {e}")
-    print(f"Часто используемые слова: {get_frequently_used_words(dictionary, top)}")
-    print(f"Кол-во уникальных слов: {len(dictionary)}")
+    frequently_used_words = get_frequently_used_words(dictionary, top)
+    print(f"Часто используемые слова: {frequently_used_words}")
+    count_of_uniq_words = len(dictionary)
+    print(f"Кол-во уникальных слов: {count_of_uniq_words}")
     while True:
         print("Введите искомое слово:")
         word = input()
         if word != '': break
-    if is_exist(set_words, word):
+    flag = is_exist(set_words, word)
+    if flag:
         print(f"Да, слово '{word}' присутствует")
     else:
         print(f"Нет, слово '{word}' отсутствует")
@@ -67,6 +79,19 @@ def run():
         word = input()
         if word != '': break
     re_search(text, word)
+    to_json = {
+        'исходный текст': text,
+        'кол-во символов': count_of_symb,
+        'кол-во слов': count_of_words,
+        'кол-во предложений': count_of_sentences,
+        'самое длинное слово': longest_word,
+        'самое короткое слово': shortest_word,
+        'статистика встречаемости слова': dictionary,
+        f'топ {top} часто используемых слов': frequently_used_words,
+        'кол-во уникальных слов': count_of_uniq_words,
+        f'присутствует ли слово \'{word}\' в тексте': flag,
+    }
+    write_to_json("statistics.json", to_json)
 
 #получить список из слов
 def get_list_of_words(text) -> list[str]:
@@ -78,17 +103,21 @@ def get_dict_of_words(words: list[str]) -> Counter:
 
 #получить список из предложений
 def get_list_of_sentences(text):
-    return re.split(r"[.!?]+\s|[.!?]+", text)
+    return [
+        sentence
+        for sentence in re.split(r"[.!?]+", text)
+        if sentence.strip()
+    ]
 
 #получить самое длинное слово
 def get_longest_word(words):
-    return max(words, key=len)
+    return max(words, key=len, default=None)
 
 #получить самое короткое слово
 def get_shortest_word(words):
-    return min(words, key=len)
+    return min(words, key=len, default=None)
 
-#получить статистику встречаемости слов
+#напечатать статистику встречаемости слов
 def print_occurrence_of_words(dictionary):
     for word in dictionary:
         print(f"{word}: {dictionary[word]}")
@@ -106,10 +135,11 @@ def is_exist(words, word):
 def re_search(text, word):
     try:
         searched_word = re.search(word, text.lower())
+        matches = re.findall(word, text, re.IGNORECASE)
         if searched_word is not None:
             print(f"Да, слово '{word}' присутствует\n"
                   f"старт. позиция: {searched_word.start() + 1}")
-            print(f"Кол-во вхождений в тексте: {get_occurrence_of_word(word, get_dict_of_words(get_list_of_words(text)))}")
+            print(f"Кол-во вхождений в тексте: {len(matches)}")
         else:
             print(f"Нет, слово '{word}' отсутствует")
     except re.error as e:
@@ -123,3 +153,7 @@ def get_text_from_file(path):
 #получить кол-во вхождений конкретного слова
 def get_occurrence_of_word(word, d: dict) -> int:
     return d[word]
+
+def write_to_json(path, data):
+    with open(path, 'w', encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=10)
