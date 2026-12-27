@@ -43,15 +43,20 @@ def run():
     count_of_symb = len(text)
     count_of_words = len(words)
     count_of_sentences = len(sentences)
+
     print(f"Кол-во символов: {count_of_symb}")
     print(f"Кол-во слов: {count_of_words}")
     print(f"Кол-во предложений: {count_of_sentences}")
+
     longest_word = get_longest_word(words)
     print(f"Самое длинное слово: {longest_word}")
+
     shortest_word = get_shortest_word(words)
     print(f"Самое короткое слово: {shortest_word}")
+
     print("Статистика встречаемости:")
     print_occurrence_of_words(dictionary)
+
     while True:
         try:
             print(f"Введите топ (число) часто используемых слов:")
@@ -63,22 +68,24 @@ def run():
             print(f"Сведения о ошибке: {e}")
     frequently_used_words = get_frequently_used_words(dictionary, top)
     print(f"Часто используемые слова: {frequently_used_words}")
+
     count_of_uniq_words = len(dictionary)
     print(f"Кол-во уникальных слов: {count_of_uniq_words}")
+
     while True:
         print("Введите искомое слово:")
-        word = input()
-        if word != '': break
-    flag = is_exist(set_words, word)
+        search_word = input()
+        if search_word != '': break
+    flag = is_exist(set_words, search_word)
     if flag:
-        print(f"Да, слово '{word}' присутствует")
+        print(f"Да, слово '{search_word}' присутствует")
     else:
-        print(f"Нет, слово '{word}' отсутствует")
+        print(f"Нет, слово '{search_word}' отсутствует")
     while True:
         print("Введите искомое слово (поиск через рег. выражение):")
-        word = input()
-        if word != '': break
-    re_search(text, word)
+        pattern = input()
+        if pattern != '': break
+    results = re_search(text, pattern)
     to_json = {
         'исходный текст': text,
         'кол-во символов': count_of_symb,
@@ -89,7 +96,8 @@ def run():
         'статистика встречаемости слова': dictionary,
         f'топ {top} часто используемых слов': frequently_used_words,
         'кол-во уникальных слов': count_of_uniq_words,
-        f'присутствует ли слово \'{word}\' в тексте': flag,
+        f'присутствует ли слово \'{search_word}\' в тексте': flag,
+        f'результаты поиска \'{pattern}\'': results
     }
     write_to_json("statistics.json", to_json)
 
@@ -132,18 +140,18 @@ def is_exist(words, word):
     return word in words
 
 #поиск слова в тексте через рег. выражение
-def re_search(text, word):
+def re_search(text, pattern):
     try:
-        searched_word = re.search(word, text.lower())
-        matches = re.findall(word, text, re.IGNORECASE)
-        if searched_word is not None:
-            print(f"Да, слово '{word}' присутствует\n"
-                  f"старт. позиция: {searched_word.start() + 1}")
-            print(f"Кол-во вхождений в тексте: {len(matches)}")
-        else:
-            print(f"Нет, слово '{word}' отсутствует")
+        matches = list(
+            re.finditer(pattern, text, re.IGNORECASE)
+        )
+        return {
+            "pattern": pattern,
+            "кол-во вхождений": len(matches),
+            "старт. позиция": [m.start() + 1 for m in matches]
+        }
     except re.error as e:
-        print(f"Некорректное регулярное выражение: {e}")
+        return {"error": str(e)}
 
 #получить текст из файла
 def get_text_from_file(path):
